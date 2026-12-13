@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+@font-face{font-family:'HMSans';src:url('./assets/HMSans-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'HMSans';src:url('./assets/HMSans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+
+:root{
+  font-family:'HMSans',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  color:#1c1c1e;
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;overflow-x:hidden;max-width:100%}
+body{background:#f2f3f7}
+
+/* --- backdrop: living colour field for the glass to refract --- */
+.bg-field{position:fixed;inset:-25%;z-index:-1;pointer-events:none;overflow:hidden;
+  background:var(--field-bg,#f2f3f7);transition:background .6s ease}
+/* flow speed — driven by [data-speed] on <html> */
+:root{--spin-dur:42s;--drift-base:17s}
+[data-speed="calm"]{--spin-dur:60s;--drift-base:24s}
+[data-speed="normal"]{--spin-dur:26s;--drift-base:11s}
+[data-speed="fast"]{--spin-dur:11s;--drift-base:5.5s}
+/* 关闭流动：冻结背景层，玻璃引擎也通过 data-motion=off 停止常开采样 */
+[data-speed="off"] .bg-field::before,[data-speed="off"] .bg-field span{animation:none!important}
+/* rotating conic wash — the "flowing colour" layer */
+.bg-field::before{content:"";position:absolute;inset:-35%;
+  background:conic-gradient(from 0deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c1));
+  filter:blur(90px);opacity:var(--wash,.32);will-change:transform;
+  animation:spin var(--spin-dur) linear infinite}
+/* drifting colour orbs — larger travel, rotation, varied speeds */
+.bg-field span{position:absolute;border-radius:50%;filter:blur(64px);opacity:.62;
+  will-change:transform;animation:drift var(--drift-base) cubic-bezier(.45,.05,.55,.95) infinite alternate}
+.bg-field span:nth-child(1){width:46vmax;height:46vmax;left:-8%;top:-12%;background:var(--c1,#e4e7f2)}
+.bg-field span:nth-child(2){width:40vmax;height:40vmax;right:-10%;top:2%;background:var(--c2,#ece5ef);animation-delay:calc(var(--drift-base) * -.24);animation-duration:calc(var(--drift-base) * 1.24)}
+.bg-field span:nth-child(3){width:44vmax;height:44vmax;left:16%;bottom:-18%;background:var(--c3,#e2ecf2);animation-delay:calc(var(--drift-base) * -.53);animation-duration:calc(var(--drift-base) * .88)}
+.bg-field span:nth-child(4){width:38vmax;height:38vmax;right:4%;bottom:-10%;background:var(--c4,#e8e6f0);animation-delay:calc(var(--drift-base) * -.76);animation-duration:calc(var(--drift-base) * 1.12)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{
+  0%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}
+  33%{transform:translate3d(13%,-9%,0) scale(1.16) rotate(35deg)}
+  66%{transform:translate3d(-9%,11%,0) scale(1.06) rotate(-28deg)}
+  100%{transform:translate3d(7%,5%,0) scale(1.2) rotate(18deg)}
+}
+@media(prefers-reduced-motion:reduce){.bg-field::before,.bg-field span{animation:none}}
+
+[data-bg="pearl"]{--field-bg:#f2f3f7;--c1:#d3dcf5;--c2:#ecdcec;--c3:#d6e8f2;--c4:#e0daf0;--wash:.22}
+[data-bg="aurora"]{--field-bg:#eef1fb;--c1:#b9c6ff;--c2:#ffc4e0;--c3:#a8e4ff;--c4:#d3baff;--wash:.34}
+[data-bg="prism"]{--field-bg:#f3f0ff;--c1:#a9c0ff;--c2:#ffb6de;--c3:#9fe8ff;--c4:#c9b0ff;--wash:.46}
+[data-bg="sunset"]{--field-bg:#fff2ea;--c1:#ffc59e;--c2:#ff9fb8;--c3:#ffd98e;--c4:#ffb9cf;--wash:.32}
+[data-bg="ocean"]{--field-bg:#e9f6ff;--c1:#8fd8ff;--c2:#9ab0ff;--c3:#8fe8cc;--c4:#b6d6ff;--wash:.32}
+[data-bg="forest"]{--field-bg:#eef7ee;--c1:#a8e0bd;--c2:#cfe89b;--c3:#93d8d8;--c4:#dcecaa;--wash:.28}
+[data-bg="night"]{--field-bg:#0b1020;--c1:#2b4a9c;--c2:#6a2b7f;--c3:#0e6e8c;--c4:#332b6a;--wash:.4}
+
+/* night mode text */
+[data-bg="night"] .app{color:#f2f4ff}
+[data-bg="night"] .row-title{color:#f5f6ff}
+[data-bg="night"] .row-sub,[data-bg="night"] .section-label,
+[data-bg="night"] .group-cap,[data-bg="night"] .foot{color:#a8b0cc}
+[data-bg="night"] .sep{background:rgba(255,255,255,.14)}
+[data-bg="night"] .row-icon{background:rgba(255,255,255,.12);color:#d8def2}
+[data-bg="night"] .sensor-cell{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}
+[data-bg="night"] .bg-opt.sel{border-color:rgba(255,255,255,.7)}
+
+/* --- phone frame --- */
+/* 沉浸式全屏：顶部预留状态栏/刘海安全区，避免内容与系统区域重叠 */
+.app{max-width:430px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
+@media(min-width:520px){
+  .app{margin:26px auto;border-radius:44px;padding:24px 20px 30px;
+    box-shadow:0 30px 90px rgba(30,34,70,.2),0 0 0 1px rgba(255,255,255,.4)}
+}
+
+/* --- header --- */
+.hdr{display:flex;align-items:center;gap:13px;margin-bottom:26px}
+.hdr-logo{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;
+  color:#3c3c50;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 6px 16px rgba(40,44,80,.1),inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+[data-bg="night"] .hdr-logo{color:#e6ebff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+.hdr-titles{flex:1;min-width:0}
+.hdr-titles h1{font-size:23px;font-weight:600;letter-spacing:-.4px;line-height:1.2}
+.hdr-titles p{font-size:13px;color:#8a8a9c;margin-top:2px;font-weight:400}
+[data-bg="night"] .hdr-titles p{color:#a8b0cc}
+.hdr-right{flex:none;display:flex;align-items:center;gap:8px}
+.live-chip{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;
+  color:#8a8a9c;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.5);
+  border:1px solid rgba(255,255,255,.65);white-space:nowrap}
+.live-chip i{width:7px;height:7px;border-radius:50%;background:#f0a636}
+.live-chip.live{color:#2a9d68}
+.live-chip.live i{background:#34c759;box-shadow:0 0 8px rgba(52,199,89,.6)}
+[data-bg="night"] .live-chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#a8b0cc}
+.icon-btn{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;cursor:pointer;
+  color:#6a6a80;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7)}
+[data-bg="night"] .icon-btn{color:#c8cee6;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
+
+/* --- seat temperature: large segmented control --- */
+.temp-block{padding-top:18px;padding-bottom:18px}
+/* OUTER track is concentric with the INNER pill: inner radius 25px + 4px pad = 29px.
+   The highlight keeps the component's native rounded-full (pill). */
+.temp-tabs{height:58px !important;border-radius:29px !important;padding:4px !important;width:100% !important}
+.temp-tabs [role="radio"]{
+  flex:1 1 0 !important;height:50px !important;
+  font-size:16px !important;font-weight:500 !important;border-radius:999px !important}
+/* keep native pill highlight; frosted glass so the background shows through */
+.temp-tabs [data-glass-highlight]{
+  border-radius:999px !important;
+  backdrop-filter:blur(10px) saturate(150%) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(150%) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25),0 2px 8px rgba(60,50,90,.08) !important}
+
+/* --- section label --- */
+.section-label{font-size:13px;font-weight:600;color:#8a8a9c;letter-spacing:.4px;
+  margin:0 4px 9px;text-transform:uppercase}
+
+/* --- grouped panel: transparent — sits directly on the backdrop so glass buttons
+     actually refract the background colour (no white card covering it) --- */
+.panel{border-radius:20px}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:62px}
+.row-icon{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;
+  color:#55556b;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7)}
+[data-bg="night"] .row-icon{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);color:#d8def2}
+.row-body{flex:1;min-width:0}
+.row-title{font-size:16px;font-weight:500;color:#1c1c1e;line-height:1.3}
+.row-sub{font-size:13px;color:#8a8a9c;margin-top:2px;font-weight:400}
+.state-dot{width:9px;height:9px;border-radius:50%;flex:none;margin-right:2px}
+.state-dot.ok{background:#34c759;box-shadow:0 0 8px rgba(52,199,89,.5)}
+.state-dot.off{background:#ff453a}
+.connect-btn{min-width:74px !important;height:42px !important;padding:0 18px !important;
+  font-size:15px !important;flex:none;white-space:nowrap;border-radius:16px !important}
+.sep{height:1px;background:rgba(60,60,80,.10);margin-left:64px}
+.pad-row{padding:16px}
+
+/* action buttons — neutral glass, no colour fill */
+.gbtn{font-family:'HMSans',sans-serif !important;font-weight:500 !important;color:#2c2c3e !important}
+[data-bg="night"] .gbtn{color:#f0f3ff !important}
+.action-btn{height:66px !important;width:100% !important;flex-direction:column !important;
+  gap:5px !important;border-radius:16px !important;font-size:16px !important}
+.action-btn svg{color:#55556b !important}
+[data-bg="night"] .action-btn svg{color:#d8def2 !important}
+.lid-btn{height:64px !important;width:100% !important;flex-direction:column !important;
+  gap:5px !important;border-radius:16px !important;font-size:13px !important;padding:0 4px !important}
+.lid-btn svg{color:#55556b !important}
+[data-bg="night"] .lid-btn svg{color:#d8def2 !important}
+.mini-btn{height:40px !important;font-size:14px !important;border-radius:12px !important}
+
+/* preferences rows — switches aligned to the far right */
+.pref-row{padding-top:11px;padding-bottom:11px}
+.pref-row .row-body{padding-left:0}
+.pref-row .row-body > div,
+.switch-list > div > div{display:flex !important;width:100% !important;justify-content:space-between}
+
+/* --- more --- */
+.more-panel{margin-top:2px}
+.more-head{width:100%;display:flex;align-items:center;gap:11px;padding:15px 16px;
+  text-align:left;cursor:pointer;background:none;border:none;font-family:inherit}
+.more-badge{font-size:12px;font-weight:500;color:#55556b;padding:4px 10px;border-radius:9px;
+  background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.75)}
+[data-bg="night"] .more-badge{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#d8def2}
+.more-title{font-size:15px;font-weight:500;color:#3c3c50}
+[data-bg="night"] .more-title{color:#e6ebff}
+.more-chev{color:#a0a0b2;margin-left:auto;transition:transform .25s ease}
+.more-chev.open{transform:rotate(180deg)}
+.more-body{padding:0 16px 16px}
+.group-cap{font-size:12px;font-weight:600;color:#9a9aac;letter-spacing:.3px;margin-bottom:8px}
+.switch-list{display:flex;flex-direction:column;gap:5px}
+.sensor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sensor-cell{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);
+  border-radius:12px;padding:9px 10px}
+[data-bg="night"] .sensor-cell{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}
+.sensor-label{font-size:11px;color:#9a9aac;font-weight:400}
+.sensor-value{font-size:14px;font-weight:600;color:#2c2c3e;margin-top:3px}
+[data-bg="night"] .sensor-value{color:#eef2ff}
+.sensor-value.bad{color:#ff453a}
+.bg-picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.bg-picker::-webkit-scrollbar{display:none}
+.bg-opt{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;
+  color:#8a8a9c;cursor:pointer;font-family:inherit;border:2px solid transparent;
+  padding:4px;border-radius:12px;transition:border-color .2s}
+.bg-opt span:last-child{font-weight:500}
+.bg-opt.sel{border-color:#3c3c50;color:#2c2c3e}
+[data-bg="night"] .bg-opt.sel{border-color:#eef2ff;color:#eef2ff}
+.bg-swatch{width:34px;height:34px;border-radius:9px;display:block;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+/* flow speed segmented control */
+.row-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.speed-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(60,60,80,.07)}
+[data-bg="night"] .speed-seg{background:rgba(255,255,255,.1)}
+.speed-opt{font-family:inherit;font-size:12px;font-weight:500;color:#8a8a9c;cursor:pointer;
+  border:none;background:transparent;padding:6px 12px;border-radius:8px;transition:all .2s}
+.speed-opt.sel{background:rgba(255,255,255,.9);color:#2c2c3e;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+[data-bg="night"] .speed-opt{color:#a8b0cc}
+[data-bg="night"] .speed-opt.sel{background:rgba(255,255,255,.18);color:#f2f4ff}
+
+/* --- footer --- */
+.ha-config{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ha-config input{width:100%;font:inherit;font-size:13px;color:#1c1c1e;padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.75);outline:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ha-config input:focus{border-color:rgba(52,199,89,.6);box-shadow:0 0 0 3px rgba(52,199,89,.12)}
+.ha-config input::placeholder{color:#a0a0b2}
+.ha-config button{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;color:#fff;
+  padding:9px 18px;border-radius:999px;border:0;background:#34c759;cursor:pointer}
+.ha-config button:active{transform:scale(.97)}
+[data-bg="night"] .ha-config input{color:#f2f4ff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+[data-bg="night"] .ha-config input::placeholder{color:#8f97b5}
+
+/* --- 支持作者卡片：液态玻璃 --- */
+.sponsor-card{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+  font:inherit;color:inherit;padding:12px 13px;border-radius:16px;
+  background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.72);
+  backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(120,100,160,.1);
+  transition:transform .18s ease,background .18s ease}
+.sponsor-card:hover{background:rgba(255,255,255,.66)}
+.sponsor-card:active{transform:scale(.985)}
+.sponsor-icon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff;
+  background:linear-gradient(135deg,#ff9a9e,#fecfef 55%,#a18cd1);box-shadow:0 3px 10px rgba(240,140,170,.35)}
+.sponsor-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sponsor-title{font-size:14px;font-weight:600;color:#1c1c1e}
+.sponsor-sub{font-size:11.5px;color:#8a8a9c;line-height:1.4}
+[data-bg="night"] .sponsor-card{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.2)}
+[data-bg="night"] .sponsor-card:hover{background:rgba(255,255,255,.14)}
+[data-bg="night"] .sponsor-title{color:#f2f4ff}
+[data-bg="night"] .sponsor-sub{color:#9aa2c0}
+
+.foot{text-align:center;font-size:11px;color:#a0a0b2;line-height:1.8;margin-top:22px;font-weight:400}
+
+/* --- toast：液态玻璃样式 --- */
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.96);
+  background:rgba(255,255,255,.62);color:#1c1c1e;padding:13px 22px;border-radius:18px;
+  font-size:14px;font-weight:600;letter-spacing:.1px;
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:0 10px 40px rgba(60,50,110,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);
+  opacity:0;pointer-events:none;transition:opacity .3s ease,transform .34s cubic-bezier(.2,.9,.3,1.2);
+  z-index:99;max-width:88vw;white-space:normal;text-align:center;line-height:1.4;word-break:break-word}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+[data-bg="night"] .toast{background:rgba(40,42,62,.6);color:#f4f5ff;border-color:rgba(255,255,255,.18);
+  box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+
+/* ============================================================
+   小米电视 S85 · 液态玻璃遥控器
+   ============================================================ */
+.live-chip.ok{color:#2a9d68}
+.live-chip.ok i,.live-chip.live i{background:#34c759;box-shadow:0 0 8px rgba(52,199,89,.6)}
+.live-chip.err{color:#d70015}
+.live-chip.err i{background:#ff453a;box-shadow:0 0 8px rgba(255,69,58,.5)}
+.live-chip.sim i{background:#f0a636}
+.icon-btn .gear-on{transform:rotate(35deg)}
+.xm-app.kiosk .foot,.xm-app.kiosk .xm-caption{display:none}
+
+/* keys: neutral glass, no white flash. flash = a quick squeeze only */
+.xm-key{color:#2c2c3e !important;font-family:'HMSans',sans-serif !important;font-weight:500 !important}
+[data-bg="night"] .xm-key{color:#f0f3ff !important}
+.xm-key.flash{transform:scale(.93) !important}
+
+/* --- circular direction pad --- */
+.xm-pad{position:relative;width:238px;height:238px;margin:6px auto 4px}
+.xm-pad-ring{position:absolute;inset:16px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.42);
+  background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.16),rgba(255,255,255,.03) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 20px rgba(60,50,90,.06),0 16px 36px -20px rgba(40,34,70,.34)}
+[data-bg="night"] .xm-pad-ring{border-color:rgba(255,255,255,.16);background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.08),rgba(255,255,255,.02) 70%)}
+.xm-dir{position:absolute !important;width:60px !important;height:60px !important;min-width:60px !important;
+  padding:0 !important;border-radius:999px !important;font-size:0 !important;
+  box-shadow:0 6px 16px -8px rgba(40,34,70,.28)}
+.xm-dir-up{top:0;left:50%;transform:translateX(-50%)}
+.xm-dir-down{bottom:0;left:50%;transform:translateX(-50%)}
+.xm-dir-left{left:0;top:50%;transform:translateY(-50%)}
+.xm-dir-right{right:0;top:50%;transform:translateY(-50%)}
+.xm-chev{width:26px !important;height:26px !important;stroke-width:2.5}
+.xm-chev.up{transform:rotate(0)}
+.xm-chev.right{transform:rotate(90deg)}
+.xm-chev.down{transform:rotate(180deg)}
+.xm-chev.left{transform:rotate(-90deg)}
+.xm-ok{position:absolute !important;left:50%;top:50%;transform:translate(-50%,-50%) !important;
+  width:88px !important;height:88px !important;min-width:88px !important;padding:0 !important;
+  border-radius:999px !important;font-size:19px !important;font-weight:600 !important;letter-spacing:.1em;
+  box-shadow:0 10px 24px -10px rgba(40,34,70,.34)}
+
+/* --- shortcut / function tiles --- */
+.xm-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.xm-row2.xm-last{margin-top:10px}
+.xm-tile{width:100% !important;height:56px !important;border-radius:17px !important;
+  font-size:15px !important;gap:9px !important;box-shadow:0 8px 18px -12px rgba(40,34,70,.3)}
+.xm-wide{margin-top:10px}
+.xm-mini{height:44px !important;border-radius:14px !important;font-size:13px !important;width:100% !important;gap:7px !important}
+
+/* --- volume rocker --- */
+.xm-rocker{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+  height:56px;margin-top:10px;padding:4px;border-radius:17px;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+[data-bg="night"] .xm-rocker{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.xm-rock-btn{width:100% !important;height:46px !important;border-radius:13px !important;
+  font-size:24px !important;font-weight:400 !important;gap:0 !important;box-shadow:none}
+.xm-rock-label{font-size:11px;letter-spacing:.14em;color:#8a8a9c;padding:0 4px;white-space:nowrap;min-width:48px;text-align:center}
+[data-bg="night"] .xm-rock-label{color:#a8b0cc}
+
+.xm-caption{text-align:center;font-size:11px;line-height:1.6;color:#9a9aac;margin:16px 4px 0}
+[data-bg="night"] .xm-caption{color:#8f97b5}
+
+/* --- settings panel --- */
+.xm-settings{padding:16px 16px 4px;margin-top:4px}
+.xm-settings .card-head{margin-bottom:13px}
+.xm-settings .hint code{user-select:all}
+.xm-switches{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}
+.xm-switches>div{width:100%}
+.xm-switches label span{color:#3c3c50}
+[data-bg="night"] .xm-switches label span{color:#e6ebff}
+
+/* --- log panel --- */
+.xm-log-panel{margin-top:12px}
+.xm-log-body{padding:2px 16px 14px}
+.xm-log-empty{text-align:center;color:#9a9aac;font-size:12px;padding:18px 0}
+.log{max-height:230px}
+.xm-clear{margin-top:10px;width:100%}
+
+/* ===== BLE 设备选择弹层（原生 App 蓝牙直连） ===== */
+.ble-sheet{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,18,40,.32);backdrop-filter:blur(8px)}
+.ble-sheet-inner{width:min(430px,100%);max-height:76vh;overflow:auto;background:rgba(250,249,255,.86);backdrop-filter:blur(28px) saturate(180%);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 48px rgba(60,50,110,.18)}
+@media (prefers-color-scheme:dark){.ble-sheet-inner{background:rgba(30,28,46,.86)}}
+.ble-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 14px}
+.ble-sheet-head .icon-btn{width:34px;height:34px;border-radius:50%;border:0;background:rgba(120,110,160,.14);color:#6b6780;font-size:15px;cursor:pointer}
+.ble-dev-list{display:flex;flex-direction:column;gap:8px}
+.ble-dev{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;border:1px solid rgba(120,110,160,.16);background:rgba(255,255,255,.5);cursor:pointer;text-align:left;color:inherit;transition:background .15s}
+.ble-dev:hover{background:rgba(255,255,255,.8)}
+@media (prefers-color-scheme:dark){.ble-dev{background:rgba(255,255,255,.06)}}
+.ble-dev-icon{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#a9c0ff,#c9b0ff);color:#fff;flex:none}
+.ble-dev-body{display:flex;flex-direction:column;flex:1;min-width:0}
+.ble-dev-name{font-size:15px;font-weight:600;color:#2c2a3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ble-dev-addr{font-size:11px;color:#8a86a0;margin-top:2px}
+@media (prefers-color-scheme:dark){.ble-dev-name{color:#eee}}
+.ble-empty{text-align:center;color:#8a86a0;font-size:13px;padding:28px 8px}
+.ble-rescan{margin-top:14px;width:100%}
+.ble-tip{font-size:11px;color:#9a96ae;line-height:1.6;margin-top:12px;text-align:center}
+
+/* ===== 毛玻璃模式（data-glass-mode="frost"）：关闭 WebGL 折射，退回 CSS 毛玻璃 ===== */
+/* 覆盖玻璃库在 ready 后强制透明 host 的规则，恢复半透明背景 + backdrop-filter */
+[data-glass-mode="frost"] [data-glass-host][data-glass-ready]{
+  background:rgba(255,255,255,.58)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important;
+  border-color:rgba(255,255,255,.6)!important;
+  box-shadow:0 2px 10px rgba(60,50,110,.1)!important;
+}
+/* 隐藏 WebGL 折射画布（玻璃按钮的 canvas 是 host 的第一个子元素） */
+[data-glass-mode="frost"] [data-glass-host] > canvas{display:none!important}
+/* 高亮/滑块等内部玻璃层也退回毛玻璃 */
+[data-glass-mode="frost"] [data-glass-highlight]{
+  background:rgba(255,255,255,.55)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+  backdrop-filter:blur(10px)!important;
+}
+@media (prefers-color-scheme:dark){
+  [data-glass-mode="frost"] [data-glass-host][data-glass-ready]{
+    background:rgba(255,255,255,.12)!important;
+    border-color:rgba(255,255,255,.18)!important;
+  }
+}
+[data-bg="night"][data-glass-mode="frost"] [data-glass-host][data-glass-ready]{
+  background:rgba(255,255,255,.12)!important;
+  border-color:rgba(255,255,255,.18)!important;
+}
