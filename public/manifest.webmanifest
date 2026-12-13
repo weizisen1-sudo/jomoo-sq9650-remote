@@ -1,0 +1,12 @@
+{
+  "name": "小米电视 S85 · 液态玻璃遥控器",
+  "short_name": "TV遥控器",
+  "start_url": "./xiaomi.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2ff",
+  "theme_color": "#eef2ff",
+  "icons": [
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

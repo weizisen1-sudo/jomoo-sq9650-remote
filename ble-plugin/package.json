@@ -1,0 +1,16 @@
+{
+  "name": "capacitor-jomoo-ble",
+  "version": "1.0.0",
+  "description": "Capacitor plugin for JOMOO SQ9650 toilet BLE direct control",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "android"],
+  "capacitor": {
+    "android": {
+      "srcDir": "android/src/main/java",
+      "manifest": "android/src/main/AndroidManifest.xml",
+      "gradle": "android/build.gradle"
+    }
+  },
+  "license": "MIT"
+}

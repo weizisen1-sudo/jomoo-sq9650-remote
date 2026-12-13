@@ -1,0 +1,17 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace = "com.jomoo.ble"
+    compileSdk = rootProject.ext.compileSdkVersion
+    buildToolsVersion = '36.1.0'
+
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation 'androidx.core:core:1.13.1'
+}
