@@ -32,13 +32,11 @@ Grab the latest APK from [Releases](../../releases) (Android 8.0 / API 26+).
 
 ## Screenshots
 
-(Drop `verify_liquid.png` / `verify_frost.png` into `docs/` and uncomment below.)
+![Liquid-glass remote](docs/screenshot-liquid.png)
 
-<!--
-| Liquid glass | Frosted |
-| --- | --- |
-| ![Liquid](docs/screenshot-liquid.png) | ![Frost](docs/screenshot-frost.png) |
--->
+> Captured in browser demo mode (no toilet connected), showing the liquid glass and
+> color-flow background. The Android app uses the same UI; you can switch to frosted
+> glass or turn off motion in "More".
 
 ## Protocol
 

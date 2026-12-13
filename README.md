@@ -20,13 +20,9 @@
 
 ## 截图
 
-（把 `verify_liquid.png` / `verify_frost.png` 放进 `docs/` 目录并取消下面注释即可展示）
+![液态玻璃遥控器](docs/screenshot-liquid.png)
 
-<!--
-| 液态玻璃 | 毛玻璃 |
-| --- | --- |
-| ![液态玻璃](docs/screenshot-liquid.png) | ![毛玻璃](docs/screenshot-frost.png) |
--->
+> 截图为浏览器演示模式（未连接马桶），展示液态玻璃与流彩背景。安卓 App 内的界面完全一致，可在「更多」里切换毛玻璃或关闭流动动画。
 
 ## 协议
 
